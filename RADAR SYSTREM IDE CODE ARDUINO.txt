@@ -1,0 +1,155 @@
+/*
+=========================================================
+        ARDUINO RADAR SYSTEM PROJECT
+=========================================================
+
+        MADE BY:
+        SIR ANWAR SIRAJ
+        DS & AI ROBOTICS (ELECTRONICS)
+
+        OFFICIAL NED UNIVERSITY PROJECT
+
+        Project Description:
+        Arduino Based Radar System using:
+        - Arduino UNO
+        - Servo Motor
+        - HC-SR04 Ultrasonic Sensor
+        - Processing IDE Radar Visualization
+
+=========================================================
+*/
+
+
+#include <Servo.h>
+
+
+// Defines Trigger and Echo pins of the Ultrasonic Sensor
+
+const int trigPin = 8;
+const int echoPin = 9;
+
+
+// Variables for the duration and distance
+
+long duration;
+int distance;
+
+
+// Creates Servo object
+
+Servo myServo;
+
+
+
+void setup() {
+
+  // Ultrasonic sensor pins
+
+  pinMode(trigPin, OUTPUT);
+  pinMode(echoPin, INPUT);
+
+
+  // Serial communication for Processing
+
+  Serial.begin(9600);
+
+
+  // Servo motor connected to pin 10
+
+  myServo.attach(10);
+
+
+  // Initial servo position
+
+  myServo.write(90);
+
+  delay(1000);
+
+}
+
+
+
+void loop() {
+
+
+  // Rotates servo motor from 15 to 165 degrees
+
+  for(int i = 15; i <= 165; i++) {
+
+    myServo.write(i);
+
+    delay(30);
+
+
+    distance = calculateDistance();
+
+
+    Serial.print(i);
+    Serial.print(",");
+
+    Serial.print(distance);
+
+    Serial.print(".");
+
+  }
+
+
+
+  // Rotates servo motor back from 165 to 15 degrees
+
+  for(int i = 165; i > 15; i--) {
+
+    myServo.write(i);
+
+    delay(30);
+
+
+    distance = calculateDistance();
+
+
+    Serial.print(i);
+    Serial.print(",");
+
+    Serial.print(distance);
+
+    Serial.print(".");
+
+  }
+
+}
+
+
+
+
+// Function to calculate distance using HC-SR04
+
+int calculateDistance() {
+
+
+  digitalWrite(trigPin, LOW);
+
+  delayMicroseconds(2);
+
+
+
+  digitalWrite(trigPin, HIGH);
+
+  delayMicroseconds(10);
+
+
+
+  digitalWrite(trigPin, LOW);
+
+
+
+  duration = pulseIn(echoPin, HIGH);
+
+
+
+  distance = duration * 0.034 / 2;
+
+
+
+  return distance;
+
+}
